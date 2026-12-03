@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from drafter import *
 from bakery import assert_equal
 
+#Theme
+set_website_style("default")
+
 #Prep to Deploy
 set_website_title("Chemistry Helper")
 set_site_information(
@@ -12,6 +15,8 @@ set_site_information(
     planning=["plan.pdf", "design.pdf"],
     links=["https://github.com/your-username/your-repository"]
 )
+hide_debug_information()
+set_website_framed(False)
 
 #Dictionary of Elements
 ATOMIC_MASSES = {
@@ -503,9 +508,10 @@ def results(state: State) -> Page:
         Header("Results"),
         # * is to  take items form a list and shows individually (using to separate lines)
         *[Div(Text(line)) for line in state.result_text.split("\n")],
-        Button("New Calculation", calculator),
-        Button("View Thermo", thermo),
-        Button("Back to Home", index)])
+        Text("To view previous reactions click 'History' on the home page"),
+        Div(Button("New Calculation", calculator),
+            Button("View Thermo", thermo),
+            Button("Back to Home", index))])
 
 #History Page
 @route
@@ -549,14 +555,19 @@ def thermo(state:State) -> Page:
     """
     return Page(state, [
         Header("Thermochemistry"),
-        Div(Text("First enter heat of reaction, then press 'Save Heat',"+
-                 "then press 'Calculate Heat'")),
-        Text("Heat of Reaction:"),
-        TextBox("heat_of_reaction", state.heat_of_reaction),
+        Div(Text("Instructions:")),
+        Div(Text("1. Enter heat of reaction")),
+        Div(Text("2. Press 'Save Heat'")),
+        Div(Text("3. Press 'Calculate Heat'")),
+        Div(Text("")),
+        Div(Text("Heat of Reaction:")),
+        Div(TextBox("heat_of_reaction", state.heat_of_reaction)),
         Button("Save Heat", update_heat),
         Button("Calculate Heat", calculate_heat),
-        Text(state.heat_result),
-        Button("Back to Home", index)])
+        Div(Text("")),
+        Div(Text("Result:")),
+        Div(Text(state.heat_result)),
+        Div(Button("Back to Home", index))])
 
 #Update routes for thermo Page
 @route
@@ -683,3 +694,4 @@ assert_equal(round(remaining_test_two["O2"],3),0.0)
 
 #START SERVER
 start_server(State("","",0.0,"",[], "", ""))       
+
